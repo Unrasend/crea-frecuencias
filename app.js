@@ -412,7 +412,7 @@
 
   function band(rank) {
     const b = BANDS.find((x) => rank <= x);
-    return b ? `top ${fmtInt.format(b)}` : `más allá de ${fmtInt.format(BANDS[BANDS.length - 1])}`;
+    return b ? `top ${fmtInt.format(b)}` : `> ${fmtInt.format(BANDS[BANDS.length - 1])}`;
   }
 
   function el(tag, text, cls) {
@@ -422,12 +422,18 @@
     return e;
   }
 
-  function dleLink(word) {
-    const a = el('a', 'Abrir en el DLE', 'button');
+  // Word as the heading, then optional extra content, then a link to the dictionary
+  function detailsHead(word, extra) {
+    const head = el('div', null, 'd-head');
+    const a = el('a', 'DLE', 'button');
     a.href = `https://dle.rae.es/${encodeURIComponent(word)}`;
     a.target = '_blank';
     a.rel = 'noreferrer';
-    return a;
+    a.title = 'Abrir en el Diccionario de la lengua española';
+    head.append(el('h2', word));
+    if (extra) head.append(extra);
+    head.append(a);
+    return head;
   }
 
   function renderDetails() {
@@ -436,32 +442,31 @@
     d.replaceChildren();
     if (!r) return;
     if (r.i < 0) {
-      d.append(el('h2', r.q), el('p', 'No aparece en la lista.', 'dim'));
-      const act = el('div', null, 'actions');
-      act.append(dleLink(r.q));
-      d.append(act);
+      d.append(detailsHead(r.q), el('p', 'No aparece en la lista.', 'dim'));
       return;
     }
     const i = r.i;
     const w = C.words[i];
     const list = el('div', null, 'listbox');
-    const add = (k, v, title) => {
+    const add = (k, v, title, tail) => {
       const row = el('div', null, 'row');
       if (title) row.title = title;
-      row.append(el('span', k, 'k'), el('span', v, 'v'));
+      const val = el('span', v, 'v');
+      if (tail) val.append(el('span', tail, 'tail'));
+      row.append(el('span', k, 'k'), val);
       list.append(row);
     };
-    add('Rango', `${fmtInt.format(C.rank[i])} de ${fmtInt.format(C.n)}`);
+    add('Rango', fmtInt.format(C.rank[i]), null, ` de ${fmtInt.format(C.n)}`);
     add('Frecuencia', fmtInt.format(C.abs[i]), 'Número de apariciones en el corpus');
     add('Por millón', perMillion(i), 'Apariciones por cada millón de palabras');
     add('Zipf', zipf(i), 'log10 de apariciones por cada mil millones de palabras: 1–3 rara, 4–5 común, 6–7 muy frecuente');
     add('Cobertura', fmtPct.format(C.cum[i] / C.tokens), `Parte del corpus que cubren las ${fmtInt.format(C.rank[i])} formas más frecuentes`);
     add('Banda', band(C.rank[i]));
-    d.append(el('h2', w), list);
-
+    let box = null;
     const variants = sameFolded(w).filter((k) => k !== i);
     if (variants.length) {
-      d.append(el('h3', 'Misma forma sin tildes'));
+      box = el('div', null, 'variants');
+      box.title = 'Misma forma sin tildes';
       const chips = el('div', null, 'chips');
       for (const k of variants) {
         const b = el('button', `${C.words[k]} · ${fmtInt.format(C.rank[k])}`, 'button flat');
@@ -469,12 +474,9 @@
         b.addEventListener('click', () => setQuery(C.words[k]));
         chips.append(b);
       }
-      d.append(chips);
+      box.append(el('h3', 'Misma forma sin tildes'), chips);
     }
-
-    const act = el('div', null, 'actions');
-    act.append(dleLink(w));
-    d.append(act);
+    d.append(detailsHead(w, box), list);
   }
 
   function updateInfo() {
@@ -553,6 +555,24 @@
     ui.menuBtn.classList.toggle('checked', open);
     ui.menuBtn.setAttribute('aria-expanded', String(open));
   }
+
+  /* ---------------- interface size (multiplies --u, see style.css) ---------------- */
+
+  const ZOOMS = [0.7, 0.8, 0.9, 1, 1.1, 1.25, 1.4, 1.6, 1.8];
+  let zoom = 1;
+  try { zoom = Number(localStorage.getItem('crea-zoom')) || 1; } catch { /* storage blocked */ }
+
+  function setZoom(z) {
+    zoom = z;
+    document.documentElement.style.setProperty('--zoom', String(z));
+    $('zoom-reset').textContent = `${Math.round(z * 100)} %`;
+    try { localStorage.setItem('crea-zoom', String(z)); } catch { /* storage blocked */ }
+  }
+
+  $('zoom-in').addEventListener('click', () => setZoom(ZOOMS.find((z) => z > zoom + 1e-6) ?? zoom));
+  $('zoom-out').addEventListener('click', () => setZoom([...ZOOMS].reverse().find((z) => z < zoom - 1e-6) ?? zoom));
+  $('zoom-reset').addEventListener('click', () => setZoom(1));
+  setZoom(zoom);
 
   /* ---------------- events ---------------- */
 

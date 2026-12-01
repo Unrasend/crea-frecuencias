@@ -8,29 +8,40 @@
 <title>Frecuencias del CREA</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2315539e'/%3E%3Cpath fill='%23fff' d='M3 12h2V7H3zm4 0h2V4H7zm4 0h2V9h-2z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css">
+<script>try { document.documentElement.style.setProperty('--zoom', Number(localStorage.getItem('crea-zoom')) || 1); } catch (e) {}</script>
 <script src="app.js" defer></script>
 </head>
 <body>
 <div class="window" id="window">
 
-  <header class="headerbar">
-    <div class="hb-start"></div>
+  <header class="top">
+  <div class="headerbar">
     <div class="hb-title">
       <div class="title">Frecuencias del CREA</div>
       <div class="subtitle" id="subtitle">Sin datos</div>
     </div>
-    <div class="hb-end">
-      <button class="button image" id="menu-button" type="button" title="Menú" aria-haspopup="menu" aria-expanded="false">
-        <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v1.5H2zm0 4.25h12v1.5H2zM2 11.5h12V13H2z"/></svg>
-      </button>
-      <div class="popover" id="menu" role="menu" hidden>
-        <button class="modelbutton" id="menu-reload" type="button" role="menuitem">Volver a descargar la lista</button>
-        <button class="modelbutton" id="menu-open" type="button" role="menuitem">Abrir otra lista…<span class="accel">Ctrl+O</span></button>
-        <div class="separator"></div>
-        <a class="modelbutton" role="menuitem" href="https://corpus.rae.es/lfrecuencias.html" target="_blank" rel="noreferrer">Listas de frecuencias de la RAE</a>
+  </div>
+
+  <div class="hb-end">
+    <button class="button image" id="menu-button" type="button" title="Menú" aria-haspopup="menu" aria-expanded="false">
+      <svg class="icon" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 3h12v1.5H2zm0 4.25h12v1.5H2zM2 11.5h12V13H2z"/></svg>
+    </button>
+    <div class="popover" id="menu" role="menu" hidden>
+      <div class="zoom-row">
+        <span>Tamaño</span>
+        <span class="linked">
+          <button class="button" id="zoom-out" type="button" title="Reducir" aria-label="Reducir">−</button>
+          <button class="button" id="zoom-reset" type="button" title="Tamaño normal">100 %</button>
+          <button class="button" id="zoom-in" type="button" title="Ampliar" aria-label="Ampliar">+</button>
+        </span>
       </div>
+      <div class="separator"></div>
+      <button class="modelbutton" id="menu-reload" type="button" role="menuitem">Volver a descargar la lista</button>
+      <button class="modelbutton" id="menu-open" type="button" role="menuitem">Abrir otra lista…<span class="accel">Ctrl+O</span></button>
+      <div class="separator"></div>
+      <a class="modelbutton" role="menuitem" href="https://corpus.rae.es/lfrecuencias.html" target="_blank" rel="noreferrer">Listas de frecuencias de la RAE</a>
     </div>
-  </header>
+  </div>
 
   <div class="searchbar">
     <label class="entry">
@@ -41,6 +52,7 @@
       </button>
     </label>
   </div>
+  </header>
 
   <div class="infobar" id="infobar" role="alert" hidden>
     <span id="infobar-text"></span>
